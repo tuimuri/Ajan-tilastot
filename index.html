@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajan tilastot</title>
+<meta name="claude:search" content="Aikatilastosivu, joka näyttää viikon, kuukauden ja vuoden edistymisen prosentteina ja päivinä. Käyttäjä voi valita oman aikajakson ja nähdä sen tilastot. Tumma, neonvärinen teema.">
+<style>
+  :root {
+    --bg: #0b0616;
+    --card: #150c29;
+    --card2: #1d1137;
+    --line: rgba(168, 85, 247, 0.18);
+    --txt: #f3edff;
+    --mut: #9d8fbd;
+    --grad: linear-gradient(90deg, #a855f7, #ec4899 60%, #f97316);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--txt);
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(168, 85, 247, 0.22), transparent 60%),
+      radial-gradient(700px 500px at 100% 0%, rgba(236, 72, 153, 0.14), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 36px 20px 48px; }
+
+  header { margin-bottom: 28px; }
+  header h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header h1 span {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p { margin: 8px 0 0; color: var(--mut); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: linear-gradient(160deg, var(--card2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 0.35s, box-shadow 0.35s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(236, 72, 153, 0.4);
+    box-shadow: 0 18px 40px rgba(168, 85, 247, 0.18);
+  }
+
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .label { font-size: 15px; color: var(--mut); font-weight: 600; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(168, 85, 247, 0.15);
+    color: #d8b4fe;
+    white-space: nowrap;
+  }
+  .pct {
+    margin: 14px 0 4px;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.1;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar {
+    height: 12px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    margin: 14px 0 18px;
+  }
+  .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: var(--grad);
+    box-shadow: 0 0 16px rgba(236, 72, 153, 0.5);
+    transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .stats b {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--txt);
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section { margin-top: 18px; }
+  .section h2 { font-size: 20px; margin: 0 0 14px; font-weight: 650; }
+  .panel {
+    background: linear-gradient(160deg, var(--card2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--mut); }
+  input[type="date"] {
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--txt);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font: inherit;
+    color-scheme: dark;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="date"]:focus {
+    outline: none;
+    border-color: #a855f7;
+    box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.25);
+  }
+  .btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 24px;
+    background: var(--grad);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35); }
+  .btn:active { transform: scale(0.97); }
+  .btn:focus-visible { outline: 3px solid rgba(236, 72, 153, 0.5); outline-offset: 3px; }
+
+  .err { color: #f9a8d4; margin: 12px 0 0; min-height: 1.2em; font-size: 14px; }
+  #custom-result { margin-top: 18px; opacity: 0; transform: translateY(8px); transition: opacity 0.5s, transform 0.5s; }
+  #custom-result.show { opacity: 1; transform: none; }
+  .range { color: var(--mut); font-size: 14px; margin-top: 16px; }
+
+  footer { margin-top: 28px; color: var(--mut); font-size: 12px; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ajan <span>tilastot</span></h1>
+    <p id="today">Päivitetään...</p>
+  </header>
+
+  <section class="grid" aria-label="Nykyiset aikajaksot">
+    <article class="card" id="w">
+      <div class="head"><span class="label">Viikko</span><span class="badge" data-range></span></div>
+      <div class="pct" data-pct>0 %</div>
+      <div class="bar"><div class="fill" data-fill></div></div>
+      <div class="stats">
+        <div><b data-passed>0</b>kulunut</div>
+        <div><b data-left>0</b>jäljellä</div>
+        <div><b data-total>0</b>yhteensä</div>
+      </div>
+    </article>
+
+    <article class="card" id="m">
+      <div class="head"><span class="label">Kuukausi</span><span class="badge" data-range></span></div>
+      <div class="pct" data-pct>0 %</div>
+      <div class="bar"><div class="fill" data-fill></div></div>
+      <div class="stats">
+        <div><b data-passed>0</b>kulunut</div>
+        <div><b data-left>0</b>jäljellä</div>
+        <div><b data-total>0</b>yhteensä</div>
+      </div>
+    </article>
+
+    <article class="card" id="y">
+      <div class="head"><span class="label">Vuosi</span><span class="badge" data-range></span></div>
+      <div class="pct" data-pct>0 %</div>
+      <div class="bar"><div class="fill" data-fill></div></div>
+      <div class="stats">
+        <div><b data-passed>0</b>kulunut</div>
+        <div><b data-left>0</b>jäljellä</div>
+        <div><b data-total>0</b>yhteensä</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" aria-labelledby="custom-title">
+    <h2 id="custom-title">Oma aikajakso</h2>
+    <div class="panel">
+      <form class="form" id="custom-form">
+        <label class="field">Alkupäivä
+          <input type="date" id="from" required>
+        </label>
+        <label class="field">Loppupäivä
+          <input type="date" id="to" required>
+        </label>
+        <button class="btn" type="submit">Laske</button>
+      </form>
+      <p class="err" id="err" role="alert"></p>
+
+      <div id="custom-result" aria-live="polite">
+        <div class="head">
+          <span class="label">Valittu jakso</span>
+          <span class="badge" data-status></span>
+        </div>
+        <div class="pct" data-pct>0 %</div>
+        <div class="bar"><div class="fill" data-fill></div></div>
+        <div class="stats">
+          <div><b data-passed>0</b>kulunut</div>
+          <div><b data-left>0</b>jäljellä</div>
+          <div><b data-total>0</b>yhteensä</div>
+        </div>
+        <p class="range" data-range></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Päivittyy automaattisesti. Laskenta perustuu paikalliseen aikaan.</footer>
+</div>
+
+<script>
+  const DAY = 864e5;
+  const nf = (n, d = 1) => n.toLocaleString("fi-FI", { minimumFractionDigits: 0, maximumFractionDigits: d });
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const pad = n => String(n).padStart(2, "0");
+  const fmtDate = d => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+
+  function startOfWeek(d) {
+    const day = (d.getDay() + 6) % 7; // maanantai = 0
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
+  }
+
+  function measure(s, e, now) {
+    const total = Math.round((e - s) / DAY);
+    const frac = clamp((now - s) / (e - s), 0, 1);
+    const status = now < s ? "Ei vielä alkanut" : now >= e ? "Päättynyt" : "Käynnissä";
+    return {
+      total,
+      passed: frac * total,
+      left: total - frac * total,
+      pct: frac * 100,
+      status
+    };
+  }
+
+  function paint(el, p) {
+    el.querySelector("[data-pct]").textContent = nf(p.pct, 1) + " %";
+    el.querySelector("[data-fill]").style.width = p.pct.toFixed(2) + "%";
+    el.querySelector("[data-passed]").textContent = nf(p.passed) + " pv";
+    el.querySelector("[data-left]").textContent = nf(p.left) + " pv";
+    el.querySelector("[data-total]").textContent = nf(p.total, 0) + " pv";
+  }
+
+  function periods(now) {
+    const y = now.getFullYear(), m = now.getMonth();
+    const ws = startOfWeek(now);
+    return {
+      w: [ws, new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7), "Maanantai–sunnuntai"],
+      m: [new Date(y, m, 1), new Date(y, m + 1, 1), new Date(y, m, 1).toLocaleString("fi-FI", { month: "long", year: "numeric" })],
+      y: [new Date(y, 0, 1), new Date(y + 1, 0, 1), String(y)]
+    };
+  }
+
+  let customRange = null;
+
+  function tick() {
+    const now = new Date();
+    document.getElementById("today").textContent =
+      "Tänään " + fmtDate(now) + " klo " + pad(now.getHours()) + "." + pad(now.getMinutes());
+
+    const p = periods(now);
+    for (const id of ["w", "m", "y"]) {
+      const [s, e, label] = p[id];
+      const el = document.getElementById(id);
+      el.querySelector("[data-range]").textContent = label;
+      paint(el, measure(s, e, now));
+    }
+
+    if (customRange) renderCustom(now);
+  }
+
+  function parseDate(v) {
+    const [y, m, d] = v.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function renderCustom(now) {
+    const { s, e } = customRange;
+    const p = measure(s, e, now);
+    const el = document.getElementById("custom-result");
+    el.querySelector("[data-pct]").textContent = nf(p.pct, 1) + " %";
+    el.querySelector("[data-fill]").style.width = p.pct.toFixed(2) + "%";
+    el.querySelector("[data-passed]").textContent = nf(p.passed) + " pv";
+    el.querySelector("[data-left]").textContent = nf(p.left) + " pv";
+    el.querySelector("[data-total]").textContent = nf(p.total, 0) + " pv";
+    el.querySelector("[data-status]").textContent = p.status;
+    el.querySelector(".range").textContent =
+      "Jakso: " + fmtDate(s) + " – " + fmtDate(new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1));
+  }
+
+  document.getElementById("custom-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const fromV = document.getElementById("from").value;
+    const toV = document.getElementById("to").value;
+    const err = document.getElementById("err");
+    const result = document.getElementById("custom-result");
+
+    if (!fromV || !toV) {
+      err.textContent = "Valitse molemmat päivämäärät.";
+      return;
+    }
+    const s = parseDate(fromV);
+    const last = parseDate(toV);
+    if (last < s) {
+      err.textContent = "Loppupäivän pitää olla alkupäivän jälkeen tai sama päivä.";
+      return;
+    }
+    err.textContent = "";
+    // Loppupäivä lasketaan mukaan, joten jakso päättyy seuraavan päivän alkuun
+    const e = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
+    customRange = { s, e };
+    renderCustom(new Date());
+    result.classList.remove("show");
+    void result.offsetWidth;
+    result.classList.add("show");
+  });
+
+  // Oletus: alusta tähän päivään asti
+  (function initDefaults() {
+    const now = new Date();
+    const pad2 = n => String(n).padStart(2, "0");
+    document.getElementById("from").value = now.getFullYear() + "-01-01";
+    document.getElementById("to").value = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+  })();
+
+  tick();
+  setInterval(tick, 30000);
+</script>
+</body>
+</html>
