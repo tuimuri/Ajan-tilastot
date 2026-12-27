@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ajan tilastot: kuinka paljon vuodesta, kuukaudesta ja viikosta on mennyt?</title>
-<meta name="description" content="Kuinka paljon vuodesta, kuukaudesta tai viikosta on jo mennyt? Ilmainen ajan tilastosivu näyttää edistymisen prosentteina ja päivinä. Voit myös valita oman aikajakson.">
+<title>Time Stats: how much of the year has passed?</title>
+<meta name="description" content="How much of the year, month or week has passed? A free time statistics page shows your progress as percentages and days. You can also choose your own date range.">
 <link rel="canonical" href="https://tuimuri.github.io/Ajan-tilastot/">
-<meta property="og:title" content="Ajan tilastot: kuinka paljon vuodesta on mennyt?">
-<meta property="og:description" content="Katso viikon, kuukauden ja vuoden edistyminen prosentteina ja päivinä. Valitse myös oma aikajakso.">
+<meta property="og:title" content="Time Stats: how much of the year has passed?">
+<meta property="og:description" content="See the progress of the week, month and year as percentages and days. Choose your own date range too.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tuimuri.github.io/Ajan-tilastot/">
 <meta name="robots" content="index, follow">
@@ -37,14 +37,14 @@
   }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 36px 20px 48px; }
 
-  header { margin-bottom: 28px; }
+  header { margin-bottom: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
   header h1 {
     margin: 0;
     font-size: clamp(28px, 4vw, 40px);
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-  header h1 span {
+  header h1 .grad {
     background: var(--grad);
     -webkit-background-clip: text;
     background-clip: text;
@@ -53,20 +53,49 @@
   header p { margin: 8px 0 0; color: var(--mut); }
   header p.intro { color: var(--txt); opacity: 0.85; max-width: 620px; line-height: 1.5; }
 
+  .lang-switch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .lang-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--mut);
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, transform 0.2s;
+  }
+  .lang-switch button:hover { color: var(--txt); }
+  .lang-switch button:active { transform: scale(0.96); }
+  .lang-switch button.on {
+    background: var(--grad);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3);
+  }
+  .lang-switch button:focus-visible { outline: 3px solid rgba(236, 72, 153, 0.5); outline-offset: 2px; }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     gap: 18px;
   }
 
-  .card {
+  .card, .panel {
     background: linear-gradient(160deg, var(--card2), var(--card));
     border: 1px solid var(--line);
     border-radius: 22px;
     padding: 24px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-                border-color 0.35s, box-shadow 0.35s;
+  }
+  .card {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s, box-shadow 0.35s;
   }
   .card:hover {
     transform: translateY(-4px);
@@ -74,7 +103,7 @@
     box-shadow: 0 18px 40px rgba(168, 85, 247, 0.18);
   }
 
-  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .label { font-size: 15px; color: var(--mut); font-weight: 600; }
   .badge {
     font-size: 12px;
@@ -128,13 +157,6 @@
 
   .section { margin-top: 18px; }
   .section h2 { font-size: 20px; margin: 0 0 14px; font-weight: 650; }
-  .panel {
-    background: linear-gradient(160deg, var(--card2), var(--card));
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 24px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  }
   .form {
     display: flex;
     flex-wrap: wrap;
@@ -177,6 +199,16 @@
   #custom-result.show { opacity: 1; transform: none; }
   .range { color: var(--mut); font-size: 14px; margin-top: 16px; }
 
+  .credits { margin-top: 36px; }
+  .credits .panel { margin-top: 16px; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .credits h2 { font-size: 20px; margin: 0 0 14px; font-weight: 650; }
+  .credits p { color: var(--txt); opacity: 0.88; line-height: 1.6; margin: 0 0 12px; }
+  .credits a { color: #f9a8d4; text-decoration: none; border-bottom: 1px solid rgba(249, 168, 212, 0.4); transition: color 0.2s; }
+  .credits a:hover { color: #fff; }
+  html[lang="en"] .credits .fi { display: none; }
+  html[lang="fi"] .credits .en { display: none; }
+
   footer { margin-top: 28px; color: var(--mut); font-size: 12px; text-align: center; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -187,119 +219,182 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Ajan <span>tilastot</span></h1>
-    <p class="intro">Katso, kuinka paljon vuodesta, kuukaudesta tai viikosta on jo mennyt. Voit myös valita oman aikajakson ja nähdä sen ajan tilastot prosentteina ja päivinä.</p>
-    <p id="today">Päivitetään...</p>
+    <div>
+      <h1><span data-i18n="titleA">Time</span> <span class="grad" data-i18n="titleB">Stats</span></h1>
+      <p class="intro" data-i18n="intro">See how much of the year, month or week has passed. You can also pick your own date range and see its time statistics as percentages and days.</p>
+      <p id="today" data-i18n="updating">Updating...</p>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" class="on">EN</button>
+      <button type="button" data-set-lang="fi">FI</button>
+    </div>
   </header>
 
-  <section class="grid" aria-label="Nykyiset aikajaksot">
+  <section class="grid" aria-label="Current periods">
     <article class="card" id="w">
-      <div class="head"><span class="label">Viikko</span><span class="badge" data-range></span></div>
+      <div class="head"><span class="label" data-i18n="week">Week</span><span class="badge" data-range></span></div>
       <div class="pct" data-pct>0 %</div>
       <div class="bar"><div class="fill" data-fill></div></div>
       <div class="stats">
-        <div><b data-passed>0</b>kulunut</div>
-        <div><b data-left>0</b>jäljellä</div>
-        <div><b data-total>0</b>yhteensä</div>
+        <div><b data-passed>0</b><span data-i18n="elapsed">elapsed</span></div>
+        <div><b data-left>0</b><span data-i18n="left">left</span></div>
+        <div><b data-total>0</b><span data-i18n="total">total</span></div>
       </div>
     </article>
 
     <article class="card" id="m">
-      <div class="head"><span class="label">Kuukausi</span><span class="badge" data-range></span></div>
+      <div class="head"><span class="label" data-i18n="month">Month</span><span class="badge" data-range></span></div>
       <div class="pct" data-pct>0 %</div>
       <div class="bar"><div class="fill" data-fill></div></div>
       <div class="stats">
-        <div><b data-passed>0</b>kulunut</div>
-        <div><b data-left>0</b>jäljellä</div>
-        <div><b data-total>0</b>yhteensä</div>
+        <div><b data-passed>0</b><span data-i18n="elapsed">elapsed</span></div>
+        <div><b data-left>0</b><span data-i18n="left">left</span></div>
+        <div><b data-total>0</b><span data-i18n="total">total</span></div>
       </div>
     </article>
 
     <article class="card" id="y">
-      <div class="head"><span class="label">Vuosi</span><span class="badge" data-range></span></div>
+      <div class="head"><span class="label" data-i18n="year">Year</span><span class="badge" data-range></span></div>
       <div class="pct" data-pct>0 %</div>
       <div class="bar"><div class="fill" data-fill></div></div>
       <div class="stats">
-        <div><b data-passed>0</b>kulunut</div>
-        <div><b data-left>0</b>jäljellä</div>
-        <div><b data-total>0</b>yhteensä</div>
+        <div><b data-passed>0</b><span data-i18n="elapsed">elapsed</span></div>
+        <div><b data-left>0</b><span data-i18n="left">left</span></div>
+        <div><b data-total>0</b><span data-i18n="total">total</span></div>
       </div>
     </article>
   </section>
 
   <section class="section" aria-labelledby="custom-title">
-    <h2 id="custom-title">Oma aikajakso</h2>
+    <h2 id="custom-title" data-i18n="customTitle">Custom period</h2>
     <div class="panel">
       <form class="form" id="custom-form">
-        <label class="field">Alkupäivä
+        <label class="field"><span data-i18n="from">From</span>
           <input type="date" id="from" required>
         </label>
-        <label class="field">Loppupäivä
+        <label class="field"><span data-i18n="to">To</span>
           <input type="date" id="to" required>
         </label>
-        <button class="btn" type="submit">Laske</button>
+        <button class="btn" type="submit" data-i18n="calc">Calculate</button>
       </form>
       <p class="err" id="err" role="alert"></p>
 
       <div id="custom-result" aria-live="polite">
         <div class="head">
-          <span class="label">Valittu jakso</span>
+          <span class="label" data-i18n="chosen">Selected period</span>
           <span class="badge" data-status></span>
         </div>
         <div class="pct" data-pct>0 %</div>
         <div class="bar"><div class="fill" data-fill></div></div>
         <div class="stats">
-          <div><b data-passed>0</b>kulunut</div>
-          <div><b data-left>0</b>jäljellä</div>
-          <div><b data-total>0</b>yhteensä</div>
+          <div><b data-passed>0</b><span data-i18n="elapsed">elapsed</span></div>
+          <div><b data-left>0</b><span data-i18n="left">left</span></div>
+          <div><b data-total>0</b><span data-i18n="total">total</span></div>
         </div>
         <p class="range" data-range></p>
       </div>
     </div>
   </section>
 
-  <footer>Päivittyy automaattisesti. Laskenta perustuu paikalliseen aikaan.</footer>
+  <section class="credits">
+    <button type="button" class="btn" id="credits-toggle" aria-expanded="false" aria-controls="credits-panel" data-i18n="creditsTitle">Developer credits</button>
+    <div class="panel" id="credits-panel" hidden>
+      <div class="en">
+        <p>Hi,</p>
+        <p>This is my first website, which I developed by vibe coding with Claude. There is nothing special about this page. You can use it to track how much time has passed, and it can be a practical way to measure things like waiting for your birthday.</p>
+        <p>The page was made with the Haiku 5.5 model, so it didn't take much time or effort. Honestly, I made it in one afternoon. Creating it was just a test to see how making a website works, so it doesn't mean anything to me. There isn't really anything personal about it, except for this text you're reading right now.</p>
+        <p>I'm a 19-year-old guy from Finland, and this is just the beginning. I'd recommend remembering my name.</p>
+        <p>Questions, ideas and feedback are welcome: <a href="mailto:toppis.business@gmail.com">toppis.business@gmail.com</a></p>
+        <p>Best regards,<br>Akseli Leppälahti</p>
+      </div>
+      <div class="fi">
+        <p>Hei,</p>
+        <p>tässä ensimmäinen nettisivuni, jonka kehitin vibekoodaamalla Clauden kanssa. Tällä sivulla ei ole mitään spesiaalia. Tällä voi laskea ajan kulua, ja se voi olla käytännöllinen tapa mitata esimerkiksi syntymäpäivän odottelua.</p>
+        <p>Sivu on tehty Haiku 5.5 -mallilla, joten siihen ei mennyt paljoa aikaa eikä työtä. Tein sen yhdessä iltapäivässä, jos nyt rehellisiä ollaan. Tämän luominen oli vain testi, jonka tein nähdäkseni, miten nettisivun luominen tapahtuu, joten se ei merkitse mitään minulle. Tässä ei oikeastaan ole mitään persoonallista, paitsi tämä teksti, jota luet juuri nyt.</p>
+        <p>Olen 19-vuotias poika Suomesta, ja tämä on vasta alkua. Suosittelen muistamaan nimeni.</p>
+        <p>Kysymykset, ideat ja palaute ovat tervetulleita: <a href="mailto:toppis.business@gmail.com">toppis.business@gmail.com</a></p>
+        <p>Terveisin,<br>Akseli Leppälahti</p>
+      </div>
+    </div>
+  </section>
+
+  <footer data-i18n="footer">Updates automatically. Calculations use your local time.</footer>
 </div>
 
 <script>
+  let lang = "en";
+  const LOC = { en: "en-GB", fi: "fi-FI" };
   const DAY = 864e5;
-  const nf = (n, d = 1) => n.toLocaleString("fi-FI", { minimumFractionDigits: 0, maximumFractionDigits: d });
-  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  const S = {
+    en: {
+      pageTitle: "Time Stats: how much of the year has passed?",
+      titleA: "Time", titleB: "Stats",
+      intro: "See how much of the year, month or week has passed. You can also pick your own date range and see its time statistics as percentages and days.",
+      week: "Week", month: "Month", year: "Year",
+      elapsed: "elapsed", left: "left", total: "total", days: "days",
+      customTitle: "Custom period", from: "From", to: "To", calc: "Calculate",
+      chosen: "Selected period", period: "Period:",
+      pick: "Please pick both dates.",
+      order: "The end date must be the same as or after the start date.",
+      status: { upcoming: "Not started yet", active: "In progress", done: "Ended" },
+      weekRange: "Monday–Sunday",
+      todayPrefix: "Today", todayAt: "at",
+      updating: "Updating...",
+      creditsTitle: "Developer credits",
+      footer: "Updates automatically. Calculations use your local time."
+    },
+    fi: {
+      pageTitle: "Ajan tilastot: kuinka paljon vuodesta on mennyt?",
+      titleA: "Ajan", titleB: "tilastot",
+      intro: "Katso, kuinka paljon vuodesta, kuukaudesta tai viikosta on jo mennyt. Voit myös valita oman aikajakson ja nähdä sen ajan tilastot prosentteina ja päivinä.",
+      week: "Viikko", month: "Kuukausi", year: "Vuosi",
+      elapsed: "kulunut", left: "jäljellä", total: "yhteensä", days: "pv",
+      customTitle: "Oma aikajakso", from: "Alkupäivä", to: "Loppupäivä", calc: "Laske",
+      chosen: "Valittu jakso", period: "Jakso:",
+      pick: "Valitse molemmat päivämäärät.",
+      order: "Loppupäivän pitää olla alkupäivän jälkeen tai sama päivä.",
+      status: { upcoming: "Ei vielä alkanut", active: "Käynnissä", done: "Päättynyt" },
+      weekRange: "Maanantai–sunnuntai",
+      todayPrefix: "Tänään", todayAt: "klo",
+      updating: "Päivitetään...",
+      creditsTitle: "Kehittäjäkrediitit",
+      footer: "Päivittyy automaattisesti. Laskenta perustuu paikalliseen aikaan."
+    }
+  };
+
   const pad = n => String(n).padStart(2, "0");
-  const fmtDate = d => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const nf = (n, d = 1) => n.toLocaleString(LOC[lang], { minimumFractionDigits: 0, maximumFractionDigits: d });
+  const fmtDate = d => d.toLocaleDateString(LOC[lang], { day: "2-digit", month: "2-digit", year: "numeric" });
 
   function startOfWeek(d) {
-    const day = (d.getDay() + 6) % 7; // maanantai = 0
+    const day = (d.getDay() + 6) % 7; // Monday = 0
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
   }
 
   function measure(s, e, now) {
     const total = Math.round((e - s) / DAY);
     const frac = clamp((now - s) / (e - s), 0, 1);
-    const status = now < s ? "Ei vielä alkanut" : now >= e ? "Päättynyt" : "Käynnissä";
-    return {
-      total,
-      passed: frac * total,
-      left: total - frac * total,
-      pct: frac * 100,
-      status
-    };
+    const key = now < s ? "upcoming" : now >= e ? "done" : "active";
+    return { total, passed: frac * total, left: total - frac * total, pct: frac * 100, statusKey: key };
   }
 
   function paint(el, p) {
+    const u = S[lang].days;
     el.querySelector("[data-pct]").textContent = nf(p.pct, 1) + " %";
     el.querySelector("[data-fill]").style.width = p.pct.toFixed(2) + "%";
-    el.querySelector("[data-passed]").textContent = nf(p.passed) + " pv";
-    el.querySelector("[data-left]").textContent = nf(p.left) + " pv";
-    el.querySelector("[data-total]").textContent = nf(p.total, 0) + " pv";
+    el.querySelector("[data-passed]").textContent = nf(p.passed) + " " + u;
+    el.querySelector("[data-left]").textContent = nf(p.left) + " " + u;
+    el.querySelector("[data-total]").textContent = nf(p.total, 0) + " " + u;
   }
 
   function periods(now) {
     const y = now.getFullYear(), m = now.getMonth();
     const ws = startOfWeek(now);
     return {
-      w: [ws, new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7), "Maanantai–sunnuntai"],
-      m: [new Date(y, m, 1), new Date(y, m + 1, 1), new Date(y, m, 1).toLocaleString("fi-FI", { month: "long", year: "numeric" })],
+      w: [ws, new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7), S[lang].weekRange],
+      m: [new Date(y, m, 1), new Date(y, m + 1, 1), new Date(y, m, 1).toLocaleString(LOC[lang], { month: "long", year: "numeric" })],
       y: [new Date(y, 0, 1), new Date(y + 1, 0, 1), String(y)]
     };
   }
@@ -308,8 +403,9 @@
 
   function tick() {
     const now = new Date();
+    const t = S[lang];
     document.getElementById("today").textContent =
-      "Tänään " + fmtDate(now) + " klo " + pad(now.getHours()) + "." + pad(now.getMinutes());
+      t.todayPrefix + " " + fmtDate(now) + " " + t.todayAt + " " + pad(now.getHours()) + "." + pad(now.getMinutes());
 
     const p = periods(now);
     for (const id of ["w", "m", "y"]) {
@@ -318,7 +414,6 @@
       el.querySelector("[data-range]").textContent = label;
       paint(el, measure(s, e, now));
     }
-
     if (customRange) renderCustom(now);
   }
 
@@ -331,14 +426,11 @@
     const { s, e } = customRange;
     const p = measure(s, e, now);
     const el = document.getElementById("custom-result");
-    el.querySelector("[data-pct]").textContent = nf(p.pct, 1) + " %";
-    el.querySelector("[data-fill]").style.width = p.pct.toFixed(2) + "%";
-    el.querySelector("[data-passed]").textContent = nf(p.passed) + " pv";
-    el.querySelector("[data-left]").textContent = nf(p.left) + " pv";
-    el.querySelector("[data-total]").textContent = nf(p.total, 0) + " pv";
-    el.querySelector("[data-status]").textContent = p.status;
+    const u = S[lang].days;
+    paint(el, p);
+    el.querySelector("[data-status]").textContent = S[lang].status[p.statusKey];
     el.querySelector(".range").textContent =
-      "Jakso: " + fmtDate(s) + " – " + fmtDate(new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1));
+      S[lang].period + " " + fmtDate(s) + " – " + fmtDate(new Date(e.getFullYear(), e.getMonth(), e.getDate() - 1));
   }
 
   document.getElementById("custom-form").addEventListener("submit", ev => {
@@ -349,17 +441,17 @@
     const result = document.getElementById("custom-result");
 
     if (!fromV || !toV) {
-      err.textContent = "Valitse molemmat päivämäärät.";
+      err.textContent = S[lang].pick;
       return;
     }
     const s = parseDate(fromV);
     const last = parseDate(toV);
     if (last < s) {
-      err.textContent = "Loppupäivän pitää olla alkupäivän jälkeen tai sama päivä.";
+      err.textContent = S[lang].order;
       return;
     }
     err.textContent = "";
-    // Loppupäivä lasketaan mukaan, joten jakso päättyy seuraavan päivän alkuun
+    // The end date is included, so the period ends at the start of the next day
     const e = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
     customRange = { s, e };
     renderCustom(new Date());
@@ -368,15 +460,47 @@
     result.classList.add("show");
   });
 
-  // Oletus: alusta tähän päivään asti
+  function applyLang() {
+    const t = S[lang];
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const v = t[el.dataset.i18n];
+      if (typeof v === "string") el.textContent = v;
+    });
+    document.querySelectorAll("[data-set-lang]").forEach(b => {
+      b.classList.toggle("on", b.dataset.setLang === lang);
+      b.setAttribute("aria-pressed", String(b.dataset.setLang === lang));
+    });
+    tick();
+  }
+
+  document.querySelectorAll("[data-set-lang]").forEach(b => {
+    b.addEventListener("click", () => {
+      lang = b.dataset.setLang;
+      applyLang();
+    });
+  });
+
+  // Default dates: start of this year to today
   (function initDefaults() {
     const now = new Date();
-    const pad2 = n => String(n).padStart(2, "0");
     document.getElementById("from").value = now.getFullYear() + "-01-01";
-    document.getElementById("to").value = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+    document.getElementById("to").value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
   })();
 
-  tick();
+  // Developer credits: toggle the panel open and closed
+  (function creditsToggle() {
+    const btn = document.getElementById("credits-toggle");
+    const panel = document.getElementById("credits-panel");
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  })();
+
+  applyLang();
   setInterval(tick, 30000);
 </script>
 </body>
