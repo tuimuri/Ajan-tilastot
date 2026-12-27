@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tuimuri.github.io/Ajan-tilastot/sitemap.xml

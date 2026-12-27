@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ajan tilastot</title>
-<meta name="claude:search" content="Aikatilastosivu, joka näyttää viikon, kuukauden ja vuoden edistymisen prosentteina ja päivinä. Käyttäjä voi valita oman aikajakson ja nähdä sen tilastot. Tumma, neonvärinen teema.">
+<title>Ajan tilastot: kuinka paljon vuodesta, kuukaudesta ja viikosta on mennyt?</title>
+<meta name="description" content="Kuinka paljon vuodesta, kuukaudesta tai viikosta on jo mennyt? Ilmainen ajan tilastosivu näyttää edistymisen prosentteina ja päivinä. Voit myös valita oman aikajakson.">
+<link rel="canonical" href="https://tuimuri.github.io/Ajan-tilastot/">
+<meta property="og:title" content="Ajan tilastot: kuinka paljon vuodesta on mennyt?">
+<meta property="og:description" content="Katso viikon, kuukauden ja vuoden edistyminen prosentteina ja päivinä. Valitse myös oma aikajakso.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tuimuri.github.io/Ajan-tilastot/">
+<meta name="robots" content="index, follow">
 <style>
   :root {
     --bg: #0b0616;
@@ -45,6 +51,7 @@
     color: transparent;
   }
   header p { margin: 8px 0 0; color: var(--mut); }
+  header p.intro { color: var(--txt); opacity: 0.85; max-width: 620px; line-height: 1.5; }
 
   .grid {
     display: grid;
@@ -181,6 +188,7 @@
 <div class="wrap">
   <header>
     <h1>Ajan <span>tilastot</span></h1>
+    <p class="intro">Katso, kuinka paljon vuodesta, kuukaudesta tai viikosta on jo mennyt. Voit myös valita oman aikajakson ja nähdä sen ajan tilastot prosentteina ja päivinä.</p>
     <p id="today">Päivitetään...</p>
   </header>
 
